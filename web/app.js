@@ -50,7 +50,7 @@ const BC_URL = "https://www.tiktok.com/legal/page/global/bc-policy/en";
 
 // ---------- network ----------
 async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-ClipQueue": "1" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
   return j;
@@ -751,7 +751,7 @@ function grabFrame(maxSide = 1280) {
 }
 async function uploadThumb(id, blob) {
   if (blob.size > 2 * 1024 * 1024) { toast(t("The thumbnail is over 2 MB, YouTube will not accept it"), "error"); return; }
-  await fetch("/api/thumb/" + id, { method: "POST", body: blob });
+  await fetch("/api/thumb/" + id, { method: "POST", body: blob, headers: { "X-ClipQueue": "1" } });
   toast(t("YouTube thumbnail saved; it is set during upload"), "ok");
 }
 async function imageFileToJpeg(file) {
@@ -786,7 +786,7 @@ async function makePosters() {
       c.width = Math.round(v.videoWidth * k); c.height = 360;
       c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
       const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
-      await fetch("/api/poster/" + it.id, { method: "POST", body: blob, headers: { "X-duration": String(v.duration), "X-width": String(v.videoWidth), "X-height": String(v.videoHeight) } });
+      await fetch("/api/poster/" + it.id, { method: "POST", body: blob, headers: { "X-ClipQueue": "1", "X-duration": String(v.duration), "X-width": String(v.videoWidth), "X-height": String(v.videoHeight) } });
       v.removeAttribute("src"); v.load();
     } catch (e) { /* format the browser can't play: no preview */ }
   }
@@ -813,6 +813,7 @@ function uploadDropped(files) {
     const f = vids[i++];
     const x = new XMLHttpRequest();
     x.open("POST", "/api/upload?name=" + encodeURIComponent(f.name));
+    x.setRequestHeader("X-ClipQueue", "1");
     x.upload.onprogress = e => { tm.textContent = t("Copying {i}/{n}: {name} {p}%", { i, n: vids.length, name: f.name, p: Math.round(100 * e.loaded / e.total) }); };
     x.onload = next;
     x.onerror = () => { toast(t("Not copied: {name}", { name: f.name }), "error"); next(); };

@@ -15,8 +15,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import media, oauth, worker, youtube, tiktok
 from .store import store, new_item, deep_merge, ROOT, MEDIA, POSTERS, THUMBS, VIDEO_EXT
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 WEB = os.path.join(ROOT, "web")
+ALLOWED_HOSTS = {"127.0.0.1:%d" % oauth.PORT, "localhost:%d" % oauth.PORT}
+ALLOWED_ORIGINS = {"http://" + h for h in ALLOWED_HOSTS}
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("video/mp4", ".m4v")
 
@@ -234,6 +236,24 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    # --- protection from other websites open in the same browser ---
+    def _trusted_host(self):
+        """Only our own address: blocks DNS rebinding, where a foreign site's domain
+        is pointed at 127.0.0.1 to read this server's answers."""
+        return self.headers.get("Host", "") in ALLOWED_HOSTS
+
+    def _trusted_command(self):
+        """State-changing requests must come from our own page. A foreign page can't
+        add a custom header without a CORS preflight, and this server never allows one."""
+        origin = self.headers.get("Origin")
+        if origin and origin not in ALLOWED_ORIGINS:
+            return False
+        return self.headers.get("X-ClipQueue") == "1"
+
+    def _forbidden(self):
+        self.close_connection = True
+        return self._send(403, {"error": "forbidden"})
+
     def _json(self):
         n = int(self.headers.get("Content-Length") or 0)
         if not n:
@@ -294,12 +314,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
         path, q = u.path, dict(urllib.parse.parse_qsl(u.query))
+        if not self._trusted_host():
+            return self._forbidden()
         try:
             if path == "/" or path == "/index.html":
                 return self._file(os.path.join(WEB, "index.html"), "text/html; charset=utf-8")
             if path.startswith("/web/"):
-                fp = os.path.normpath(os.path.join(WEB, path[5:]))
-                if not fp.startswith(WEB):
+                fp = os.path.normpath(os.path.join(WEB, urllib.parse.unquote(path[5:])))
+                if not fp.startswith(WEB + os.sep):
                     return self._send(403, {})
                 return self._file(fp)
             if path == "/api/state":
@@ -367,6 +389,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urllib.parse.urlsplit(self.path)
         path, q = u.path, dict(urllib.parse.parse_qsl(u.query))
+        if not (self._trusted_host() and self._trusted_command()):
+            return self._forbidden()
         try:
             if path == "/api/upload":
                 return self._upload(q.get("name", "video.mp4"))

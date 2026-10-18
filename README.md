@@ -34,6 +34,15 @@ itself. If ClipQueue was closed at that moment, the post goes out the next time 
 starts. YouTube scheduling is done by YouTube, so those videos go live even when your
 computer is off.
 
+## Security
+
+- The local server listens on `127.0.0.1` only, so other computers can't reach it.
+- It answers only requests addressed to `127.0.0.1` or `localhost` (no DNS rebinding),
+  and accepts commands only from its own page (a custom header other websites can't
+  send without a CORS preflight, which it never allows).
+- Sign-in tokens are stored in `%LOCALAPPDATA%\ClipQueue\accounts.json` and are sent only
+  to TikTok and Google. Disconnecting an account revokes its token.
+
 ## Download
 
 Get `ClipQueue.exe` from [Releases](https://github.com/Rotmill/clipqueue/releases/latest)
