@@ -193,7 +193,7 @@ def publish(item_id, cancelled):
             raise RuntimeError("TikTok does not accept the file: HTTP %s at %d of %d bytes" % (st, offset, size))
 
     store.update_platform(item_id, "tiktok", status="processing", progress=100)
-    wait_status(item_id, publish_id)
+    wait_status(item_id, publish_id, draft_size=size if t.get("mode") == "draft" else None)
 
 
 def _accepted(h):
@@ -212,7 +212,9 @@ def _uploaded(publish_id):
     return int(v) if v is not None else None
 
 
-def wait_status(item_id, publish_id, limit_s=900):
+def wait_status(item_id, publish_id, limit_s=900, draft_size=None, draft_grace_s=60):
+    # A draft often stays PROCESSING_UPLOAD long after the inbox notification has
+    # arrived, so once TikTok has the whole file for a minute we call it delivered.
     t0 = time.time()
     while time.time() - t0 < limit_s:
         time.sleep(5)
@@ -231,7 +233,9 @@ def wait_status(item_id, publish_id, limit_s=900):
                                   post_id=str(ids[0]) if ids else "")
             store.add_log("TikTok: posted \"%s\". It may take a few minutes to appear on the profile" % title, "ok", item_id)
             return
-        if st == "SEND_TO_USER_INBOX":
+        if st == "SEND_TO_USER_INBOX" or (
+                draft_size and st == "PROCESSING_UPLOAD" and time.time() - t0 >= draft_grace_s
+                and int(d.get("uploaded_bytes") or 0) >= draft_size):
             store.update_platform(item_id, "tiktok", status="done", done_at=time.time(), post_id="")
             store.add_log("TikTok: \"%s\" is in your TikTok inbox. Open the notification in the TikTok app to finish it" % title, "ok", item_id)
             return

@@ -824,7 +824,8 @@ function uploadDropped(files) {
 
 async function queueIds(ids, platforms) {
   const j = await api("/api/queue", { ids, platforms });
-  const need = platforms.filter(p => !S.accounts[p]);
+  const on = p => ids.some(id => { const it = S.items.find(i => i.id === id); return it && it[p] && it[p].enabled; });
+  const need = platforms.filter(p => !S.accounts[p] && on(p));
   if (need.length) toast(t("Queued, but {p} is not connected", { p: need.map(p => (p === "tiktok" ? "TikTok" : "YouTube")).join(" + ") }), "error", 5000);
   if (j.problems && j.problems.length) toast(j.problems.slice(0, 4).join("\n"), "error", 6000);
   else if (!need.length) toast(t("Queued"), "ok");

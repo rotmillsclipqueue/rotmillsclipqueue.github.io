@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import media, oauth, worker, youtube, tiktok
 from .store import store, new_item, deep_merge, ROOT, MEDIA, POSTERS, THUMBS, VIDEO_EXT
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 WEB = os.path.join(ROOT, "web")
 ALLOWED_HOSTS = {"127.0.0.1:%d" % oauth.PORT, "localhost:%d" % oauth.PORT}
 ALLOWED_ORIGINS = {"http://" + h for h in ALLOWED_HOSTS}
