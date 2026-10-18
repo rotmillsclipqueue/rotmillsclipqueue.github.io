@@ -1,0 +1,75 @@
+# ClipQueue
+
+A free Windows app for creators who post the same short videos to TikTok and YouTube.
+Drop in your clips, give them titles, descriptions and tags (one by one or in bulk with
+templates), put them in order, pick a schedule, and ClipQueue uploads them for you.
+
+Website: https://rotmill.github.io/clipqueue/
+
+![ClipQueue](docs/screenshot.png)
+
+## Features
+
+- A queue of videos: add files or whole folders, drag to reorder, rename by pattern
+  (`Devlog #{n} - {title}`)
+- One description and tag set for many videos at once, templates for repeating setups
+- TikTok: post to your profile or send to TikTok drafts; privacy, comments, Duet, Stitch,
+  commercial content disclosure, AI-generated label and cover frame, all chosen by you
+- YouTube: public, unlisted or private, scheduled publishing, category, playlist,
+  made-for-kids flag, custom thumbnail from any frame
+- Scheduling: equal intervals (every 12 hours, every day, every other day, every week)
+  or fixed times every day
+- English and Russian interface
+
+## How it works
+
+ClipQueue runs a small local server on `127.0.0.1:7531` and opens its interface in your
+browser. It talks only to the official TikTok Content Posting API and YouTube Data API,
+after you sign in and approve access. There is no ClipQueue server or account: your
+videos, settings and sign-in tokens stay on your computer
+(`%LOCALAPPDATA%\ClipQueue`).
+
+TikTok's API has no scheduled publishing, so ClipQueue posts TikTok videos at their time
+itself. If ClipQueue was closed at that moment, the post goes out the next time it
+starts. YouTube scheduling is done by YouTube, so those videos go live even when your
+computer is off.
+
+## Download
+
+Get `ClipQueue.exe` from [Releases](https://github.com/Rotmill/clipqueue/releases/latest)
+and run it. Windows SmartScreen may warn about an unknown publisher: choose
+"More info", then "Run anyway".
+
+## Run from source
+
+Python 3.10+ is enough, no packages needed. `ffmpeg` on PATH is optional (better preview
+frames).
+
+```
+python ClipQueue.pyw
+```
+
+Without built-in keys you need your own API keys (Settings, "Your own API keys"):
+a Google Cloud project with YouTube Data API v3 and a Desktop OAuth client, and a TikTok
+developer app with Login Kit (Desktop, redirect URI `http://127.0.0.1:7531/oauth/tiktok/`)
+and Content Posting API.
+
+## Build the exe
+
+```
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+An optional `keys.json` next to `build.ps1` is bundled as the built-in API keys:
+
+```json
+{"tiktok_client_key": "", "tiktok_client_secret": "", "google_client_id": "", "google_client_secret": ""}
+```
+
+## Legal
+
+- [Terms of Service](https://rotmill.github.io/clipqueue/terms.html)
+- [Privacy Policy](https://rotmill.github.io/clipqueue/privacy.html)
+
+ClipQueue is an independent project, not affiliated with TikTok, ByteDance, YouTube or
+Google. MIT License.

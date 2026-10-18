@@ -1,0 +1,11 @@
+# personal data and secrets
+data/
+keys.json
+*.log
+
+# build output
+.build-venv/
+build/
+dist/
+__pycache__/
+*.pyc

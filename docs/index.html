@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipQueue</title>
+<meta name="description" content="A free Windows app that queues, schedules and uploads your short videos to TikTok and YouTube.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="icon.png" alt="">ClipQueue</a>
+  <nav aria-label="Site"><a href="./" aria-current="page">Home</a><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="https://github.com/Rotmill/clipqueue">GitHub</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Queue your shorts once. Post them on time.</h1>
+    <p>ClipQueue is a free Windows app for creators who post short videos to TikTok and YouTube. Add your clips, write titles, descriptions and tags in bulk, set a schedule, and ClipQueue uploads them through the official TikTok and YouTube APIs.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Rotmill/clipqueue/releases/latest">Download for Windows</a>
+      <a class="btn" href="https://github.com/Rotmill/clipqueue">Source code</a>
+      <span class="small">Free and open source (MIT). Windows 10 and 11.</span>
+    </div>
+  </div>
+
+  <div class="shot"><img src="screenshot.png" alt="ClipQueue window: a list of queued videos on the left, the TikTok and YouTube settings of the selected video on the right" width="1440" height="900"></div>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>One queue for both platforms</h3><p>Add files or whole folders, drag them into order, rename a batch with a pattern like <code>Devlog #{n} - {title}</code>.</p></div>
+      <div class="card"><h3>Write once, apply to many</h3><p>Select several videos and change their description, tags and settings together, or save a template and reuse it.</p></div>
+      <div class="card"><h3>Schedules that fit you</h3><p>Every 12 hours, every day, every other day, weekly, or fixed times each day. YouTube publishes on its side; ClipQueue posts TikTok videos at their time.</p></div>
+      <div class="card"><h3>You choose every setting</h3><p>TikTok privacy, comments, Duet, Stitch, commercial content disclosure and cover frame. YouTube visibility, category, playlist, made-for-kids flag and thumbnail.</p></div>
+      <div class="card"><h3>Post or send to drafts</h3><p>Post to your TikTok profile directly, or send videos to your TikTok inbox to add sounds and finish them in the TikTok app.</p></div>
+      <div class="card"><h3>Stays on your computer</h3><p>No ClipQueue account and no ClipQueue server. Your videos, settings and sign-ins never leave your PC except to go to TikTok and YouTube.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How to start</h2>
+    <ol class="steps">
+      <li>Download <code>ClipQueue.exe</code> and run it. It opens in your browser at <code>127.0.0.1:7531</code>.</li>
+      <li>Click <b>TikTok</b> and <b>YouTube</b> at the top and sign in. You can disconnect any time.</li>
+      <li>Add videos, fill in titles, descriptions and tags, choose the settings for each platform.</li>
+      <li>Click <b>Schedule</b> to spread them over time, then <b>Upload</b> to put them in the queue.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Good to know</h2>
+    <h3>Which permissions does it ask for?</h3>
+    <p>TikTok: your basic profile (to show which account you post to), uploading videos to your drafts, and posting videos you choose. YouTube: uploading videos and managing your playlists and thumbnails. Details are in the <a href="privacy.html">Privacy Policy</a>.</p>
+    <h3>Why must ClipQueue run for TikTok schedules?</h3>
+    <p>TikTok's API has no scheduled publishing, so ClipQueue posts each TikTok video at its time. If it was closed then, the video is posted the next time ClipQueue starts.</p>
+    <h3>Does it cost anything?</h3>
+    <p>No. ClipQueue is free and open source under the MIT License.</p>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 rotmill</span>
+  <a href="terms.html">Terms of Service</a>
+  <a href="privacy.html">Privacy Policy</a>
+  <a href="https://github.com/Rotmill/clipqueue/issues">Contact and support</a>
+  <span>Not affiliated with TikTok, ByteDance, YouTube or Google.</span>
+</div></footer>
+</body>
+</html>
