@@ -1,12 +1,12 @@
-# ClipQueue
+# RotmillsClipQueue
 
 A free Windows app for creators who post the same short videos to TikTok and YouTube.
 Drop in your clips, give them titles, descriptions and tags (one by one or in bulk with
-templates), put them in order, pick a schedule, and ClipQueue uploads them for you.
+templates), put them in order, pick a schedule, and RotmillsClipQueue uploads them for you.
 
-Website: https://rotmill.github.io/clipqueue/
+Website: https://rotmillsclipqueue.github.io/
 
-![ClipQueue](docs/screenshot.png)
+![RotmillsClipQueue](docs/screenshot.png)
 
 ## Features
 
@@ -23,14 +23,14 @@ Website: https://rotmill.github.io/clipqueue/
 
 ## How it works
 
-ClipQueue runs a small local server on `127.0.0.1:7531` and opens its interface in your
+RotmillsClipQueue runs a small local server on `127.0.0.1:7531` and opens its interface in your
 browser. It talks only to the official TikTok Content Posting API and YouTube Data API,
-after you sign in and approve access. There is no ClipQueue server or account: your
+after you sign in and approve access. There is no RotmillsClipQueue server or account: your
 videos, settings and sign-in tokens stay on your computer
 (`%LOCALAPPDATA%\ClipQueue`).
 
-TikTok's API has no scheduled publishing, so ClipQueue posts TikTok videos at their time
-itself. If ClipQueue was closed at that moment, the post goes out the next time it
+TikTok's API has no scheduled publishing, so RotmillsClipQueue posts TikTok videos at their time
+itself. If RotmillsClipQueue was closed at that moment, the post goes out the next time it
 starts. YouTube scheduling is done by YouTube, so those videos go live even when your
 computer is off.
 
@@ -45,7 +45,7 @@ computer is off.
 
 ## Download
 
-Get `ClipQueue.exe` from [Releases](https://github.com/Rotmill/clipqueue/releases/latest)
+Get `ClipQueue.exe` from [Releases](https://github.com/rotmillsclipqueue/rotmillsclipqueue.github.io/releases/latest)
 and run it. Windows SmartScreen may warn about an unknown publisher: choose
 "More info", then "Run anyway".
 
@@ -77,8 +77,8 @@ An optional `keys.json` next to `build.ps1` is bundled as the built-in API keys:
 
 ## Legal
 
-- [Terms of Service](https://rotmill.github.io/clipqueue/terms.html)
-- [Privacy Policy](https://rotmill.github.io/clipqueue/privacy.html)
+- [Terms of Service](https://rotmillsclipqueue.github.io/terms-of-service)
+- [Privacy Policy](https://rotmillsclipqueue.github.io/privacy-policy)
 
-ClipQueue is an independent project, not affiliated with TikTok, ByteDance, YouTube or
+RotmillsClipQueue is an independent project, not affiliated with TikTok, ByteDance, YouTube or
 Google. MIT License.

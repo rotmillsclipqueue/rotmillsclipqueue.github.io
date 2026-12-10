@@ -43,7 +43,7 @@ def startup_check():
             ts = _ts(t.get("schedule_at"))
             if t["status"] == "queued" and ts and now - ts > 5 * 60:
                 t["status"] = "paused"
-                t["error"] = "The post time passed while ClipQueue was closed. Set a new time or click Add to queue"
+                t["error"] = "The post time passed while RotmillsClipQueue was closed. Set a new time or click Add to queue"
     store.touch()
 
 

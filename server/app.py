@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import media, oauth, worker, youtube, tiktok
 from .store import store, new_item, deep_merge, ROOT, MEDIA, POSTERS, THUMBS, VIDEO_EXT
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 WEB = os.path.join(ROOT, "web")
 ALLOWED_HOSTS = {"127.0.0.1:%d" % oauth.PORT, "localhost:%d" % oauth.PORT}
 ALLOWED_ORIGINS = {"http://" + h for h in ALLOWED_HOSTS}
@@ -208,7 +208,7 @@ def set_autostart(on):
 
 
 # ---------- HTTP ----------
-OAUTH_PAGE = """<!doctype html><meta charset=utf-8><title>ClipQueue</title>
+OAUTH_PAGE = """<!doctype html><meta charset=utf-8><title>RotmillsClipQueue</title>
 <body style="font:16px system-ui;background:#111318;color:#e8eaf0;display:grid;place-items:center;height:100vh;margin:0">
 <div style="text-align:center"><div style="font-size:42px">%s</div><p>%s</p><p style="opacity:.6">You can close this window</p></div>
 <script>try{window.opener&&window.opener.postMessage('oauth-done','*')}catch(e){};setTimeout(()=>window.close(),1500)</script>"""
@@ -549,7 +549,7 @@ def serve(port=oauth.PORT):
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     srv.daemon_threads = True
     worker.start()
-    print("ClipQueue: %s" % oauth.BASE)
+    print("RotmillsClipQueue: %s" % oauth.BASE)
     try:
         srv.serve_forever()
     finally:

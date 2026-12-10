@@ -69,7 +69,7 @@ async function poll() {
         makePosters();
       }
     } catch (e) {
-      $("#selInfo").textContent = t("No connection to ClipQueue");
+      $("#selInfo").textContent = t("No connection to RotmillsClipQueue");
       await sleep(2000);
     }
   }
@@ -320,7 +320,7 @@ function renderList() {
   const vis = visibleItems();
   if (!S.items.length) {
     list.innerHTML = `<div class="empty"><h2>${t("Drop videos here")}</h2>
-      ${t("Or add files with the button: they stay where they are and are not copied. Dropping files from Explorer copies them into the ClipQueue folder.")}
+      ${t("Or add files with the button: they stay where they are and are not copied. Dropping files from Explorer copies them into the RotmillsClipQueue folder.")}
       <div class="btns"><button class="btn primary" data-act="addFiles">${t("+ Files")}</button><button class="btn" data-act="addFolder">${t("+ Folder")}</button></div></div>`;
     return;
   }
@@ -416,7 +416,7 @@ function buildEditor(list) {
           ${check("tiktok.is_aigc", t("AI-generated content"), t("Adds TikTok's AI-generated label."))}
         </div>
         <div class="field"><label>${t("Post at")} <a href="#" data-act="ttClearTime">${t("clear time")}</a></label><input type="datetime-local" id="ttWhen" data-dt="tiktok.schedule_at">
-          <div class="note">${t("TikTok has no scheduling in its API: ClipQueue posts at this time itself. If it was closed then, the post goes out on the next start. Without a time, videos go one after another.")}</div></div>
+          <div class="note">${t("TikTok has no scheduling in its API: RotmillsClipQueue posts at this time itself. If it was closed then, the post goes out on the next start. Without a time, videos go one after another.")}</div></div>
         ${one ? `<div class="note" id="ttCover"></div>` : ""}
         <div id="ttStatus"></div>
       </div>
@@ -1025,7 +1025,7 @@ function openSchedule() {
     <div id="sSlots" style="display:none"><div class="field"><label>${t("Posting times")}</label><input type="text" id="sTimes" value="12:00, 19:00"></div>
       <div class="note">${t("Comma separated. Videos take the next free slots starting from the first date.")}</div></div>
     <div class="lbl" style="margin-top:10px">${t("In list order")}</div><div class="plist" id="sPrev"></div>
-    <div class="note">${t("YouTube: videos upload right away as private and go public by themselves. TikTok: ClipQueue posts each one at its time; posts missed while it was closed go out on the next start.")}</div>`,
+    <div class="note">${t("YouTube: videos upload right away as private and go public by themselves. TikTok: RotmillsClipQueue posts each one at its time; posts missed while it was closed go out on the next start.")}</div>`,
     `<button class="btn ghost danger" id="sClear">${t("Clear times of selected")}</button><div class="spacer"></div><button class="btn" data-close2>${t("Cancel")}</button><button class="btn primary" id="sOk">${t("Apply")}</button>`);
   let mode = "int";
   $("[data-check=_sTT]", m).checked = list.some(i => i.tiktok.enabled) || !list.some(i => i.youtube.enabled);
@@ -1197,11 +1197,11 @@ function openSettings() {
         <div class="field"><label>${t("Pause between TikTok posts without a time, min")}</label><input type="number" min="0" id="sGap" value="${s.tiktok_gap_minutes}"></div>
         <div class="field"><label>${t("YouTube uploads at once")}</label><input type="number" min="1" max="4" id="sPar" value="${s.youtube_parallel}"></div>
       </div>
-      ${check("s.pause_late_tiktok", t("Pause TikTok posts missed while ClipQueue was closed (otherwise they go out on the next start)"))}
-      ${check("s.autostart", t("Start ClipQueue with Windows (in the background, no window)"))}
+      ${check("s.pause_late_tiktok", t("Pause TikTok posts missed while RotmillsClipQueue was closed (otherwise they go out on the next start)"))}
+      ${check("s.autostart", t("Start RotmillsClipQueue with Windows (in the background, no window)"))}
     </details>
     <details ${own || !(bk.tiktok && bk.youtube) ? "open" : ""}><summary>${t("Your own API keys (optional)")}</summary>
-      <div class="note">${bk.tiktok && bk.youtube ? t("ClipQueue has its own keys built in, so you can just click Connect. Fill these only if you want to use your own Google Cloud project or TikTok developer app.") : t("This build has no built-in keys. Create your own as described below.")}</div>
+      <div class="note">${bk.tiktok && bk.youtube ? t("RotmillsClipQueue has its own keys built in, so you can just click Connect. Fill these only if you want to use your own Google Cloud project or TikTok developer app.") : t("This build has no built-in keys. Create your own as described below.")}</div>
       <h4>YouTube (Google Cloud)</h4>
       <ol class="steps">
         <li>${t("Create a project in the {a}Google Cloud Console{b} and enable {c}YouTube Data API v3{d}.", { a: '<a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">', b: "</a>", c: '<a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">', d: "</a>" })}</li>
@@ -1220,8 +1220,8 @@ function openSettings() {
       <div class="grid2"><div class="field"><label>Client key</label><input type="text" id="tKey" value="${esc(s.tiktok_client_key)}"></div>
       <div class="field"><label>Client secret</label><input type="text" id="tSec" value="${esc(s.tiktok_client_secret)}"></div></div>
     </details>
-    <div class="note">${t("ClipQueue {v}. Your data stays on this computer. Closing the browser tab does not stop uploads.", { v: S.version || "" })}</div>`,
-    `<button class="btn ghost danger" id="sQuit">${t("Quit ClipQueue")}</button><div class="spacer"></div><button class="btn" data-close2>${t("Cancel")}</button><button class="btn primary" id="sSave">${t("Save")}</button>`, true);
+    <div class="note">${t("RotmillsClipQueue {v}. Your data stays on this computer. Closing the browser tab does not stop uploads.", { v: S.version || "" })}</div>`,
+    `<button class="btn ghost danger" id="sQuit">${t("Quit RotmillsClipQueue")}</button><div class="spacer"></div><button class="btn" data-close2>${t("Cancel")}</button><button class="btn primary" id="sSave">${t("Save")}</button>`, true);
   $("#sLang", m).value = lang();
   $$("[data-check]", m).forEach(el => { const k = el.dataset.check.slice(2); el.checked = k === "autostart" || k === "pause_late_tiktok" ? !!s[k] : s[k] !== false; });
   m.addEventListener("click", e => {
@@ -1232,9 +1232,9 @@ function openSettings() {
   $("[data-close2]", m).onclick = m.close;
   $("#sQuit", m).onclick = async () => {
     const busy = S.items.some(i => ["uploading", "processing", "queued"].some(st => i.tiktok.status === st || i.youtube.status === st));
-    if (!(await confirmBox(busy ? t("Some videos are queued or uploading. Quit anyway? Uploads continue on the next start.") : t("Quit ClipQueue?"), t("Quit")))) return;
+    if (!(await confirmBox(busy ? t("Some videos are queued or uploading. Quit anyway? Uploads continue on the next start.") : t("Quit RotmillsClipQueue?"), t("Quit")))) return;
     await api("/api/quit", {}).catch(() => {});
-    document.body.innerHTML = `<div class="empty" style="margin-top:20vh">${t("ClipQueue is closed. Start it again from its shortcut.")}</div>`;
+    document.body.innerHTML = `<div class="empty" style="margin-top:20vh">${t("RotmillsClipQueue is closed. Start it again from its shortcut.")}</div>`;
   };
   $("#sSave", m).onclick = async () => {
     const body = {
