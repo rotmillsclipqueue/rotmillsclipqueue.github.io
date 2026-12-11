@@ -1,0 +1,10 @@
+# RotmillsClipQueue token relay: https://rotmillsclipqueue-relay.<your-subdomain>.workers.dev
+# Secrets are not in this file: npx wrangler secret put TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET
+name = "rotmillsclipqueue-relay"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# No request logs: the relay must not keep tokens anywhere
+[observability]
+enabled = false

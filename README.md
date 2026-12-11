@@ -25,9 +25,13 @@ Website: https://rotmillsclipqueue.github.io/
 
 RotmillsClipQueue runs a small local server on `127.0.0.1:7531` and opens its interface in your
 browser. It talks only to the official TikTok Content Posting API and YouTube Data API,
-after you sign in and approve access. There is no RotmillsClipQueue server or account: your
+after you sign in and approve access. There is no RotmillsClipQueue account: your
 videos, settings and sign-in tokens stay on your computer
 (`%LOCALAPPDATA%\ClipQueue`).
+
+The only server is a small TikTok sign-in relay (`relay/`). TikTok needs the app's secret
+key to issue tokens, and that key must not ship inside an open-source app, so the relay
+adds it to sign-in and renewal requests and passes TikTok's answer back. It stores nothing.
 
 TikTok's API has no scheduled publishing, so RotmillsClipQueue posts TikTok videos at their time
 itself. If RotmillsClipQueue was closed at that moment, the post goes out the next time it
@@ -41,7 +45,8 @@ computer is off.
   and accepts commands only from its own page (a custom header other websites can't
   send without a CORS preflight, which it never allows).
 - Sign-in tokens are stored in `%LOCALAPPDATA%\ClipQueue\accounts.json` and are sent only
-  to TikTok and Google. Disconnecting an account revokes its token.
+  to TikTok (sign-in and renewal through the relay) and Google. Disconnecting an account
+  revokes its token.
 
 ## Download
 
@@ -72,8 +77,23 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 An optional `keys.json` next to `build.ps1` is bundled as the built-in API keys:
 
 ```json
-{"tiktok_client_key": "", "tiktok_client_secret": "", "google_client_id": "", "google_client_secret": ""}
+{"tiktok_client_key": "", "tiktok_client_secret": "", "tiktok_relay_url": "", "google_client_id": "", "google_client_secret": ""}
 ```
+
+The TikTok client secret is never bundled: the exe signs in through `tiktok_relay_url`.
+
+## TikTok sign-in relay
+
+`relay/` is a Cloudflare Worker (free plan is enough). Deploy it and set its secrets:
+
+```
+cd relay
+npx wrangler deploy
+npx wrangler secret put TIKTOK_CLIENT_KEY
+npx wrangler secret put TIKTOK_CLIENT_SECRET
+```
+
+Then put its address into `keys.json` as `tiktok_relay_url`.
 
 ## Legal
 

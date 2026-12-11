@@ -8,7 +8,7 @@ import time
 import urllib.parse
 
 from . import net
-from .store import store
+from .store import BUILTIN_KEYS, store
 
 PORT = int(os.environ.get("CLIPQUEUE_PORT") or 7531)
 BASE = "http://127.0.0.1:%d" % PORT
@@ -25,6 +25,37 @@ _refresh_lock = threading.Lock()
 
 class NotConnected(Exception):
     pass
+
+
+TIKTOK_OAUTH = "https://open.tiktokapis.com/v2/oauth/"
+
+
+def _tiktok_creds():
+    """(client_key, client_secret, relay_url). Own keys from Settings win. A release build ships
+    the client key and a relay URL instead of the secret: TikTok forbids shipping the secret in
+    an open-source app, so the relay (relay/worker.js) adds it to the token requests."""
+    own = store.settings.get("tiktok_client_key")
+    if own:
+        return own, store.settings.get("tiktok_client_secret", ""), ""
+    return (BUILTIN_KEYS.get("tiktok_client_key", ""), BUILTIN_KEYS.get("tiktok_client_secret", ""),
+            BUILTIN_KEYS.get("tiktok_relay_url", ""))
+
+
+def _tiktok_oauth(kind, form, timeout=60):
+    """TikTok OAuth call. kind: 'token' (sign-in code), 'refresh' or 'revoke'.
+    Goes straight to TikTok with the client secret, or through the relay when there is none."""
+    key, secret, relay = _tiktok_creds()
+    if secret:
+        data = dict(form, client_key=key, client_secret=secret)
+        grant = {"token": "authorization_code", "refresh": "refresh_token"}.get(kind)
+        if grant:
+            data["grant_type"] = grant
+        return net.request("POST", TIKTOK_OAUTH + ("revoke/" if kind == "revoke" else "token/"),
+                           form=data, timeout=timeout)
+    if relay:
+        return net.request("POST", relay.rstrip("/") + "/tiktok/" + kind, form=form, timeout=timeout,
+                           headers={"User-Agent": "RotmillsClipQueue"})
+    raise NotConnected("No TikTok Client Secret in Settings")
 
 
 def start_url(platform):
@@ -49,12 +80,15 @@ def start_url(platform):
         }
         return "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(q)
     if platform == "tiktok":
-        if not store.key("tiktok_client_key"):
+        key, secret, relay = _tiktok_creds()
+        if not key:
             raise NotConnected("No TikTok Client Key in Settings")
+        if not (secret or relay):
+            raise NotConnected("No TikTok Client Secret in Settings")
         # TikTok desktop flow: the challenge is hex SHA-256, not base64url
         challenge = hashlib.sha256(verifier.encode()).hexdigest()
         q = {
-            "client_key": store.key("tiktok_client_key"),
+            "client_key": key,
             "response_type": "code",
             "scope": TIKTOK_SCOPES,
             "redirect_uri": REDIRECT["tiktok"],
@@ -99,11 +133,8 @@ def finish(platform, params):
         store.save_accounts()
         return "YouTube connected: %s" % acc.get("name", "")
     if platform == "tiktok":
-        st, _, j = net.request("POST", "https://open.tiktokapis.com/v2/oauth/token/", form={
-            "client_key": store.key("tiktok_client_key"),
-            "client_secret": store.key("tiktok_client_secret"),
+        st, _, j = _tiktok_oauth("token", {
             "code": urllib.parse.unquote(code),
-            "grant_type": "authorization_code",
             "redirect_uri": REDIRECT["tiktok"],
             "code_verifier": verifier,
         })
@@ -178,12 +209,7 @@ def token(platform):
             if j.get("refresh_token"):
                 acc["refresh_token"] = j["refresh_token"]
         else:
-            st, _, j = net.request("POST", "https://open.tiktokapis.com/v2/oauth/token/", form={
-                "client_key": store.key("tiktok_client_key"),
-                "client_secret": store.key("tiktok_client_secret"),
-                "grant_type": "refresh_token",
-                "refresh_token": acc["refresh_token"],
-            })
+            st, _, j = _tiktok_oauth("refresh", {"refresh_token": acc["refresh_token"]})
             if st != 200 or "access_token" not in (j or {}):
                 acc["broken"] = True
                 store.save_accounts()
@@ -201,11 +227,7 @@ def disconnect(platform):
     acc = store.accounts.get(platform)
     if acc and platform == "tiktok":
         try:
-            net.request("POST", "https://open.tiktokapis.com/v2/oauth/revoke/", form={
-                "client_key": store.key("tiktok_client_key"),
-                "client_secret": store.key("tiktok_client_secret"),
-                "token": acc.get("access_token", ""),
-            }, timeout=15)
+            _tiktok_oauth("revoke", {"token": acc.get("access_token", "")}, timeout=15)
         except Exception:
             pass
     if acc and platform == "youtube":

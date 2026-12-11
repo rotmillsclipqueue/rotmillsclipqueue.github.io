@@ -2,8 +2,12 @@
 data/
 keys.json
 *.log
+relay/.dev.vars
+relay/.wrangler/
+relay/node_modules/
 
 # build output
+.build-keys/
 .build-venv/
 build/
 dist/

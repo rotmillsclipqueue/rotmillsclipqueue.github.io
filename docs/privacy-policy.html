@@ -16,9 +16,9 @@
 
 <main class="wrap"><article class="doc">
   <h1>RotmillsClipQueue Privacy Policy</h1>
-  <p class="eff">Effective October 18, 2026. Last updated December 10, 2026.</p>
+  <p class="eff">Effective October 18, 2026. Last updated December 11, 2026.</p>
   <p>This Privacy Policy explains how RotmillsClipQueue handles your information. In this policy, "RotmillsClipQueue" and "the app" mean the RotmillsClipQueue desktop app for Windows and its website. RotmillsClipQueue is made and provided by Rotmill, an independent developer. "We", "us" and "our" mean Rotmill, the developer of RotmillsClipQueue. "You" and "your" mean the person who uses RotmillsClipQueue.</p>
-  <p>RotmillsClipQueue is a desktop app that runs on your own Windows computer. It has no server, no user accounts and no analytics. We do not collect, receive or store any of your data.</p>
+  <p>RotmillsClipQueue is a desktop app that runs on your own Windows computer. It has no user accounts and no analytics, and we do not collect or store any of your data. Its only online part is a small TikTok sign-in relay, described below, which stores nothing.</p>
 
   <h3>What RotmillsClipQueue stores on your computer</h3>
   <ul>
@@ -42,6 +42,9 @@
 
   <h3>Where your data goes</h3>
   <p>Your videos and the details you enter are sent only to TikTok and to YouTube (Google), and only when you put them in the queue. Nothing is sold, shared with anyone else, or used for advertising.</p>
+
+  <h3>TikTok sign-in relay</h3>
+  <p>TikTok needs the app's secret key to issue sign-in tokens, and that key must not be shipped inside an open-source app. So when you connect TikTok, and about once a day when the app renews your TikTok sign-in, RotmillsClipQueue sends the one-time sign-in code or the renewal token to our relay, which runs on Cloudflare Workers. The relay adds the secret key, forwards the request to TikTok and passes TikTok's answer, including your new tokens, straight back to the app. When you disconnect TikTok, your access token goes through the relay to TikTok to be revoked. The relay does not store or log any of this, and your videos, captions and other data never go through it.</p>
 
   <h3>Google user data</h3>
   <p>RotmillsClipQueue's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. YouTube data is handled under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
